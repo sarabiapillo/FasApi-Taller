@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clientes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        input, textarea {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+        .btn-edit:hover {
+            background: #e0a800;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👥 Gestión de Clientes</h1>
+        <p class="subtitle">Sistema CRUD - Puerto 8005</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalClientes">0</div>
+                <div class="stat-label">Total Clientes</div>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="form-container">
+            <h2 id="formTitle">➕ Nuevo Cliente</h2>
+            <form id="clienteForm">
+                <input type="hidden" id="clienteId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apellido">Apellido *</label>
+                        <input type="text" id="apellido" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono *</label>
+                        <input type="text" id="telefono" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="direccion">Dirección</label>
+                    <textarea id="direccion" rows="2"></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-secondary" onclick="cancelarEdicion()">Cancelar</button>
+                    <button type="submit" class="btn-primary" id="submitBtn">Guardar Cliente</button>
+                </div>
+            </form>
+        </div>
+
+        <h2>📋 Lista de Clientes</h2>
+        <div id="tablaContainer">
+            <div class="empty-state">Cargando clientes...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8005/api/v1/clientes';
+        let editandoId = null;
+
+        // Cargar clientes al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarClientes();
+        });
+
+        // Manejar submit del formulario
+        document.getElementById('clienteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const cliente = {
+                nombre: document.getElementById('nombre').value,
+                apellido: document.getElementById('apellido').value,
+                email: document.getElementById('email').value,
+                telefono: document.getElementById('telefono').value,
+                direccion: document.getElementById('direccion').value || null
+            };
+
+            if (editandoId) {
+                await actualizarCliente(editandoId, cliente);
+            } else {
+                await crearCliente(cliente);
+            }
+        });
+
+        async function cargarClientes() {
+            try {
+                const response = await fetch(API_URL);
+                const clientes = await response.json();
+                
+                document.getElementById('totalClientes').textContent = clientes.length;
+                
+                if (clientes.length === 0) {
+                    document.getElementById('tablaContainer').innerHTML = 
+                        '<div class="empty-state">No hay clientes registrados. ¡Crea el primero!</div>';
+                    return;
+                }
+
+                let tabla = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Dirección</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                clientes.forEach(cliente => {
+                    tabla += `
+                        <tr>
+                            <td>${cliente.nombre}</td>
+                            <td>${cliente.apellido}</td>
+                            <td>${cliente.email}</td>
+                            <td>${cliente.telefono}</td>
+                            <td>${cliente.direccion || '-'}</td>
+                            <td class="actions">
+                                <button class="btn-edit" onclick="editarCliente('${cliente.id}')">✏️ Editar</button>
+                                <button class="btn-danger" onclick="eliminarCliente('${cliente.id}')">🗑️ Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                tabla += '</tbody></table>';
+                document.getElementById('tablaContainer').innerHTML = tabla;
+            } catch (error) {
+                mostrarAlerta('Error al cargar clientes: ' + error.message, 'error');
+            }
+        }
+
+        async function crearCliente(cliente) {
+            try {
+                const response = await fetch(API_URL + '/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(cliente)
+                });
+
+                if (response.ok) {
+                    mostrarAlerta('Cliente creado exitosamente', 'success');
+                    document.getElementById('clienteForm').reset();
+                    cargarClientes();
+                } else {
+                    const error = await response.json();
+                    mostrarAlerta('Error: ' + error.detail, 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al crear cliente: ' + error.message, 'error');
+            }
+        }
+
+        async function editarCliente(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const cliente = await response.json();
+                
+                document.getElementById('clienteId').value = cliente.id;
+                document.getElementById('nombre').value = cliente.nombre;
+                document.getElementById('apellido').value = cliente.apellido;
+                document.getElementById('email').value = cliente.email;
+                document.getElementById('telefono').value = cliente.telefono;
+                document.getElementById('direccion').value = cliente.direccion || '';
+                
+                editandoId = id;
+                document.getElementById('formTitle').textContent = '✏️ Editar Cliente';
+                document.getElementById('submitBtn').textContent = 'Actualizar Cliente';
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                mostrarAlerta('Error al cargar cliente: ' + error.message, 'error');
+            }
+        }
+
+        async function actualizarCliente(id, cliente) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(cliente)
+                });
+
+                if (response.ok) {
+                    mostrarAlerta('Cliente actualizado exitosamente', 'success');
+                    cancelarEdicion();
+                    cargarClientes();
+                } else {
+                    const error = await response.json();
+                    mostrarAlerta('Error: ' + error.detail, 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al actualizar cliente: ' + error.message, 'error');
+            }
+        }
+
+        async function eliminarCliente(id) {
+            if (!confirm('¿Estás seguro de eliminar este cliente?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    mostrarAlerta('Cliente eliminado exitosamente', 'success');
+                    cargarClientes();
+                } else {
+                    mostrarAlerta('Error al eliminar cliente', 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al eliminar cliente: ' + error.message, 'error');
+            }
+        }
+
+        function cancelarEdicion() {
+            editandoId = null;
+            document.getElementById('clienteForm').reset();
+            document.getElementById('formTitle').textContent = '➕ Nuevo Cliente';
+            document.getElementById('submitBtn').textContent = 'Guardar Cliente';
+        }
+
+        function mostrarAlerta(mensaje, tipo) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = tipo === 'success' ? 'alert-success' : 'alert-error';
+            
+            alertContainer.innerHTML = `
+                <div class="alert ${alertClass}">
+                    ${mensaje}
+                </div>
+            `;
+            
+            const alertElement = alertContainer.querySelector('.alert');
+            alertElement.style.display = 'block';
+            
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

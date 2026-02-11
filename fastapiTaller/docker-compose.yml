@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  menu:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: menu_principal
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+    command: uvicorn infrastructure.api.main_menu:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+    networks:
+      - app_network
+
+  api_clientes:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: api_clientes
+    ports:
+      - "8005:8005"
+    environment:
+      - PYTHONPATH=/app
+    command: uvicorn infrastructure.api.main_clientes:app --host 0.0.0.0 --port 8005
+    restart: unless-stopped
+    networks:
+      - app_network
+
+  api_vehiculos:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: api_vehiculos
+    ports:
+      - "8006:8006"
+    environment:
+      - PYTHONPATH=/app
+    command: uvicorn infrastructure.api.main_vehiculos:app --host 0.0.0.0 --port 8006
+    restart: unless-stopped
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge

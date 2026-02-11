@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Vehículos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        input, select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+        .btn-edit:hover {
+            background: #e0a800;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .filter-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Gestión de Vehículos</h1>
+        <p class="subtitle">Sistema CRUD - Puerto 8006</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalVehiculos">0</div>
+                <div class="stat-label">Total Vehículos</div>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="form-container">
+            <h2 id="formTitle">➕ Nuevo Vehículo</h2>
+            <form id="vehiculoForm">
+                <input type="hidden" id="vehiculoId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="marca">Marca *</label>
+                        <input type="text" id="marca" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modelo">Modelo *</label>
+                        <input type="text" id="modelo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="año">Año *</label>
+                        <input type="number" id="año" min="1900" max="2100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="placa">Placa *</label>
+                        <input type="text" id="placa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="color">Color *</label>
+                        <input type="text" id="color" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo">Tipo *</label>
+                        <select id="tipo" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="sedan">Sedan</option>
+                            <option value="suv">SUV</option>
+                            <option value="camioneta">Camioneta</option>
+                            <option value="hatchback">Hatchback</option>
+                            <option value="coupe">Coupe</option>
+                            <option value="deportivo">Deportivo</option>
+                            <option value="van">Van</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="precio">Precio</label>
+                        <input type="number" id="precio" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-secondary" onclick="cancelarEdicion()">Cancelar</button>
+                    <button type="submit" class="btn-primary" id="submitBtn">Guardar Vehículo</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="filter-container">
+            <div class="form-group" style="flex: 1;">
+                <label for="filtroMarca">Filtrar por Marca</label>
+                <input type="text" id="filtroMarca" placeholder="Ej: Toyota">
+            </div>
+            <button type="button" class="btn-primary" onclick="filtrarPorMarca()">🔍 Buscar</button>
+            <button type="button" class="btn-secondary" onclick="cargarVehiculos()">🔄 Ver Todos</button>
+        </div>
+
+        <h2>📋 Lista de Vehículos</h2>
+        <div id="tablaContainer">
+            <div class="empty-state">Cargando vehículos...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8006/api/v1/vehiculos';
+        let editandoId = null;
+
+        // Cargar vehículos al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarVehiculos();
+        });
+
+        // Manejar submit del formulario
+        document.getElementById('vehiculoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const vehiculo = {
+                marca: document.getElementById('marca').value,
+                modelo: document.getElementById('modelo').value,
+                año: parseInt(document.getElementById('año').value),
+                placa: document.getElementById('placa').value,
+                color: document.getElementById('color').value,
+                tipo: document.getElementById('tipo').value,
+                precio: document.getElementById('precio').value ? parseFloat(document.getElementById('precio').value) : null
+            };
+
+            if (editandoId) {
+                await actualizarVehiculo(editandoId, vehiculo);
+            } else {
+                await crearVehiculo(vehiculo);
+            }
+        });
+
+        async function cargarVehiculos() {
+            try {
+                const response = await fetch(API_URL);
+                const vehiculos = await response.json();
+                mostrarVehiculos(vehiculos);
+            } catch (error) {
+                mostrarAlerta('Error al cargar vehículos: ' + error.message, 'error');
+            }
+        }
+
+        async function filtrarPorMarca() {
+            const marca = document.getElementById('filtroMarca').value.trim();
+            if (!marca) {
+                mostrarAlerta('Por favor ingresa una marca para buscar', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/?marca=${encodeURIComponent(marca)}`);
+                const vehiculos = await response.json();
+                mostrarVehiculos(vehiculos);
+                if (vehiculos.length === 0) {
+                    mostrarAlerta('No se encontraron vehículos de la marca: ' + marca, 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al buscar vehículos: ' + error.message, 'error');
+            }
+        }
+
+        function mostrarVehiculos(vehiculos) {
+            document.getElementById('totalVehiculos').textContent = vehiculos.length;
+            
+            if (vehiculos.length === 0) {
+                document.getElementById('tablaContainer').innerHTML = 
+                    '<div class="empty-state">No hay vehículos registrados. ¡Crea el primero!</div>';
+                return;
+            }
+
+            let tabla = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Año</th>
+                            <th>Placa</th>
+                            <th>Color</th>
+                            <th>Tipo</th>
+                            <th>Precio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            vehiculos.forEach(vehiculo => {
+                const precioFormateado = vehiculo.precio 
+                    ? '$' + vehiculo.precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })
+                    : '-';
+                
+                tabla += `
+                    <tr>
+                        <td>${vehiculo.marca}</td>
+                        <td>${vehiculo.modelo}</td>
+                        <td>${vehiculo.año}</td>
+                        <td>${vehiculo.placa}</td>
+                        <td>${vehiculo.color}</td>
+                        <td>${vehiculo.tipo}</td>
+                        <td>${precioFormateado}</td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editarVehiculo('${vehiculo.id}')">✏️ Editar</button>
+                            <button class="btn-danger" onclick="eliminarVehiculo('${vehiculo.id}')">🗑️ Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tabla += '</tbody></table>';
+            document.getElementById('tablaContainer').innerHTML = tabla;
+        }
+
+        async function crearVehiculo(vehiculo) {
+            try {
+                const response = await fetch(API_URL + '/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(vehiculo)
+                });
+
+                if (response.ok) {
+                    mostrarAlerta('Vehículo creado exitosamente', 'success');
+                    document.getElementById('vehiculoForm').reset();
+                    cargarVehiculos();
+                } else {
+                    const error = await response.json();
+                    mostrarAlerta('Error: ' + error.detail, 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al crear vehículo: ' + error.message, 'error');
+            }
+        }
+
+        async function editarVehiculo(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const vehiculo = await response.json();
+                
+                document.getElementById('vehiculoId').value = vehiculo.id;
+                document.getElementById('marca').value = vehiculo.marca;
+                document.getElementById('modelo').value = vehiculo.modelo;
+                document.getElementById('año').value = vehiculo.año;
+                document.getElementById('placa').value = vehiculo.placa;
+                document.getElementById('color').value = vehiculo.color;
+                document.getElementById('tipo').value = vehiculo.tipo;
+                document.getElementById('precio').value = vehiculo.precio || '';
+                
+                editandoId = id;
+                document.getElementById('formTitle').textContent = '✏️ Editar Vehículo';
+                document.getElementById('submitBtn').textContent = 'Actualizar Vehículo';
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                mostrarAlerta('Error al cargar vehículo: ' + error.message, 'error');
+            }
+        }
+
+        async function actualizarVehiculo(id, vehiculo) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(vehiculo)
+                });
+
+                if (response.ok) {
+                    mostrarAlerta('Vehículo actualizado exitosamente', 'success');
+                    cancelarEdicion();
+                    cargarVehiculos();
+                } else {
+                    const error = await response.json();
+                    mostrarAlerta('Error: ' + error.detail, 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al actualizar vehículo: ' + error.message, 'error');
+            }
+        }
+
+        async function eliminarVehiculo(id) {
+            if (!confirm('¿Estás seguro de eliminar este vehículo?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    mostrarAlerta('Vehículo eliminado exitosamente', 'success');
+                    cargarVehiculos();
+                } else {
+                    mostrarAlerta('Error al eliminar vehículo', 'error');
+                }
+            } catch (error) {
+                mostrarAlerta('Error al eliminar vehículo: ' + error.message, 'error');
+            }
+        }
+
+        function cancelarEdicion() {
+            editandoId = null;
+            document.getElementById('vehiculoForm').reset();
+            document.getElementById('formTitle').textContent = '➕ Nuevo Vehículo';
+            document.getElementById('submitBtn').textContent = 'Guardar Vehículo';
+        }
+
+        function mostrarAlerta(mensaje, tipo) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = tipo === 'success' ? 'alert-success' : 'alert-error';
+            
+            alertContainer.innerHTML = `
+                <div class="alert ${alertClass}">
+                    ${mensaje}
+                </div>
+            `;
+            
+            const alertElement = alertContainer.querySelector('.alert');
+            alertElement.style.display = 'block';
+            
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
